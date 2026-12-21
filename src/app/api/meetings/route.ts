@@ -12,7 +12,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = (await req.json()) as { allowGuestJoin?: boolean };
+  let body: { allowGuestJoin?: unknown } | null;
+
+  try {
+    body = (await req.json()) as { allowGuestJoin?: unknown } | null;
+  } catch {
+    return NextResponse.json(
+      { error: "Request body must be valid JSON" },
+      { status: 400 },
+    );
+  }
+
+  if (
+    body?.allowGuestJoin !== undefined &&
+    typeof body.allowGuestJoin !== "boolean"
+  ) {
+    return NextResponse.json(
+      { error: "allowGuestJoin must be a boolean" },
+      { status: 400 },
+    );
+  }
 
   try {
     const meeting = await prisma.meeting.create({

@@ -1,29 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 
+const subscribeToMinute = (onStoreChange: () => void) => {
+  let interval: ReturnType<typeof setInterval> | undefined;
+
+  const timeout = setTimeout(
+    () => {
+      onStoreChange();
+      interval = setInterval(onStoreChange, 60_000);
+    },
+    60_000 - (Date.now() % 60_000),
+  );
+
+  return () => {
+    clearTimeout(timeout);
+
+    if (interval) {
+      clearInterval(interval);
+    }
+  };
+};
+
+const getMinuteSnapshot = () => Math.floor(Date.now() / 60_000);
+
+const getServerMinuteSnapshot = (): number | null => null;
+
 export default function LiveClock() {
-  const [time, setTime] = useState<Date | null>(null);
+  const minute = useSyncExternalStore(
+    subscribeToMinute,
+    getMinuteSnapshot,
+    getServerMinuteSnapshot,
+  );
 
-  useEffect(() => {
-    setTime(new Date());
-    const timeoutDuration = (60 - new Date().getSeconds()) * 1000;
-    let interval: ReturnType<typeof setInterval> | undefined;
-
-    const timeout = setTimeout(() => {
-      setTime(new Date());
-      interval = setInterval(() => setTime(new Date()), 60_000);
-    }, timeoutDuration);
-
-    return () => {
-      clearTimeout(timeout);
-
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, []);
+  const time = minute === null ? null : new Date(minute * 60_000);
 
   return (
     time && (

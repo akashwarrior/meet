@@ -13,18 +13,22 @@ export default async function MeetingPage({
     notFound();
   }
 
+  let meetingId: string | null = null;
+
   try {
     const meeting = await prisma.meeting.findUnique({
       where: { id },
       select: { id: true },
     });
 
-    if (!meeting) {
-      notFound();
-    }
+    meetingId = meeting?.id ?? null;
+  } catch {
+    meetingId = null;
+  }
 
-    return <Meeting meetingId={meeting.id} />;
-  } catch (error) {
+  if (!meetingId) {
     notFound();
   }
+
+  return <Meeting meetingId={meetingId} />;
 }
