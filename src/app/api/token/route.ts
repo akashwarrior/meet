@@ -16,18 +16,18 @@ export async function GET({ nextUrl: { searchParams } }: NextRequest) {
     );
   }
 
-  const meeting = await prisma.meeting.findUnique({
-    where: { id: meetingId },
-    select: { allowGuestJoin: true },
-  });
-
-  if (!meeting) {
-    return NextResponse.json({ error: "Meeting not found" }, { status: 404 });
-  }
-
   let hasSession = false;
 
   try {
+    const meeting = await prisma.meeting.findUnique({
+      where: { id: meetingId },
+      select: { allowGuestJoin: true },
+    });
+
+    if (!meeting) {
+      return NextResponse.json({ error: "Meeting not found" }, { status: 404 });
+    }
+
     const session = await auth.api.getSession({
       headers: await headers(),
     });
