@@ -31,7 +31,7 @@ Meet is an open-source video meeting application built on Next.js and LiveKit. I
 
 ### Prerequisites
 
-- Node.js v20.9+ (required by Next.js 16) and pnpm v10+
+- Node.js v20.19+ (required by Prisma 7 and ESLint 10) and pnpm v10+
 - Docker (optional, for running PostgreSQL locally)
 
 Before running the app, configure environment variables. See Environment Variables below.

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
 import { getNodeEnv } from "@/lib/env.server";
 
 const globalForPrisma = global as unknown as {
@@ -8,7 +9,14 @@ const globalForPrisma = global as unknown as {
 };
 const nodeEnv = getNodeEnv();
 
-const prisma = globalForPrisma.prisma || new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+  // Match Prisma 6's default 5s connect timeout; node-postgres defaults to
+  // no timeout, which would hang requests when the database is unreachable.
+  connectionTimeoutMillis: 5_000,
+});
+
+const prisma = globalForPrisma.prisma || new PrismaClient({ adapter });
 
 if (nodeEnv !== "production") globalForPrisma.prisma = prisma;
 
