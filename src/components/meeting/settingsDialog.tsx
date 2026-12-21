@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { use, useState } from "react";
+import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import useMeetingPrefsStore, { Codecs } from "@/store/meetingPrefs";
@@ -119,7 +119,7 @@ const VideoSettings = ({
 }: {
   videoDevices: MediaDevices["videoDevices"];
 }) => {
-  const resolutions = use(useVideoResolutions(videoDevices.activeDeviceId));
+  const resolutions = useVideoResolutions(videoDevices.activeDeviceId);
   const { resolution, videoCodec, facingMode, setVideoPrefs } =
     useMeetingPrefsStore(
       useShallow((state) => ({

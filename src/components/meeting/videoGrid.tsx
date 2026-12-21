@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Participant from "./participant";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -22,12 +22,6 @@ export default function VideoGrid() {
     const end = start + participantsPerPage;
     return participants.slice(start, end);
   }, [participants, participantsPerPage, safeCurrentPage]);
-
-  useEffect(() => {
-    if (currentPage !== safeCurrentPage) {
-      setCurrentPage(safeCurrentPage);
-    }
-  }, [currentPage, safeCurrentPage]);
 
   const gridClass = useMemo((): string => {
     switch (currentParticipants.length) {
@@ -81,7 +75,7 @@ export default function VideoGrid() {
           <Button
             size="icon"
             className="rounded-full bg-card/90 backdrop-blur-md border border-border/50 text-foreground hover:bg-primary hover:text-primary-foreground shadow-lg transition-all duration-200"
-            onClick={() => setCurrentPage((prev) => prev - 1)}
+            onClick={() => setCurrentPage(safeCurrentPage - 1)}
             disabled={safeCurrentPage === 0}
           >
             <LucideChevronLeft className="h-4 w-4" />
@@ -105,7 +99,7 @@ export default function VideoGrid() {
           <Button
             size="icon"
             className="rounded-full bg-card/90 backdrop-blur-md border border-border/50 text-foreground hover:bg-primary hover:text-primary-foreground shadow-lg transition-all duration-200"
-            onClick={() => setCurrentPage((prev) => prev + 1)}
+            onClick={() => setCurrentPage(safeCurrentPage + 1)}
             disabled={safeCurrentPage >= totalPages - 1}
           >
             <LucideChevronRight className="h-4 w-4" />

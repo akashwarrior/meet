@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import useMeetingPrefsStore from "@/store/meetingPrefs";
 import { type VideoPreset, VideoPresets } from "livekit-client";
 
@@ -25,31 +25,42 @@ export const loadVideoResolutions = async (
   }
 };
 
-export const useVideoResolutions = (deviceId?: string): Promise<VideoPreset[]> => {
+export const useVideoResolutions = (deviceId?: string): VideoPreset[] => {
   const setVideoPrefs = useMeetingPrefsStore((state) => state.setVideoPrefs);
+  const [resolutions, setResolutions] = useState<VideoPreset[]>([]);
 
-  const resolutions = useMemo(async(): Promise<VideoPreset[]> => {
-    if(!deviceId || !navigator.mediaDevices){
-      return [];
-    }
-    
-    const resolutions = await  loadVideoResolutions(deviceId);
-    const highestRes = resolutions.at(-1);
-    if (!highestRes) return resolutions;
+  useEffect(() => {
+    let cancelled = false;
 
-    const selectedResolution = useMeetingPrefsStore.getState().resolution;
-    if (!selectedResolution) {
-      setVideoPrefs({
-        resolution: {
-          width: Math.min(highestRes.width, 1920),
-          height: Math.min(highestRes.height, 1080),
-          frameRate: highestRes.encoding.maxFramerate,
-        },
-      });
-    }
+    (async () => {
+      const loadedResolutions =
+        !deviceId || !navigator.mediaDevices
+          ? []
+          : await loadVideoResolutions(deviceId).catch(() => []);
 
-    return resolutions;
-  }, [deviceId]);
+      if (cancelled) return;
+
+      setResolutions(loadedResolutions);
+
+      const highestRes = loadedResolutions.at(-1);
+      if (!highestRes) return;
+
+      const selectedResolution = useMeetingPrefsStore.getState().resolution;
+      if (!selectedResolution) {
+        setVideoPrefs({
+          resolution: {
+            width: Math.min(highestRes.width, 1920),
+            height: Math.min(highestRes.height, 1080),
+            frameRate: highestRes.encoding.maxFramerate,
+          },
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deviceId, setVideoPrefs]);
 
   return resolutions;
 };
